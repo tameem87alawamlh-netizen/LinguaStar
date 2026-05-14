@@ -1,0 +1,1436 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinguaStar - تعلم الإنجليزية</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/fontsource-nunito@4.5.0/index.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#58CC02',
+                        'primary-dark': '#46A302',
+                        secondary: '#CE82FF',
+                        accent: '#FF9600',
+                        danger: '#FF4B4B',
+                        'bg-light': '#131F24',
+                        'bg-dark': '#0F1718',
+                        'card-light': '#1A2C32',
+                        'card-dark': '#132227',
+                        'gold': '#FFC800',
+                    },
+                    fontFamily: {
+                        sans: ['Nunito', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { font-family: 'Nunito', sans-serif; }
+        body { margin: 0; padding: 0; overflow-x: hidden; }
+        
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-15px); } }
+        @keyframes bounce-in { 0% { transform: scale(0); opacity: 0; } 50% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+        @keyframes pulse-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(88, 204, 2, 0.4); } 50% { box-shadow: 0 0 0 12px rgba(88, 204, 2, 0); } }
+        @keyframes slide-up { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes confetti-fall { 0% { transform: translateY(-100vh) rotate(0deg); } 100% { transform: translateY(100vh) rotate(720deg); } }
+        @keyframes star-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes heartbeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+        @keyframes progress-fill { from { width: 0%; } }
+        @keyframes glow { 0%, 100% { text-shadow: 0 0 5px rgba(88,204,2,0.5); } 50% { text-shadow: 0 0 20px rgba(88,204,2,0.8); } }
+        
+        .animate-float { animation: float 3s ease-in-out infinite; }
+        .animate-bounce-in { animation: bounce-in 0.5s ease-out; }
+        .animate-shake { animation: shake 0.4s ease-in-out; }
+        .animate-pulse-glow { animation: pulse-glow 2s infinite; }
+        .animate-slide-up { animation: slide-up 0.4s ease-out; }
+        .animate-heartbeat { animation: heartbeat 0.6s ease-in-out; }
+        .animate-glow { animation: glow 2s ease-in-out infinite; }
+        
+        .btn-primary {
+            background: linear-gradient(180deg, #58CC02 0%, #46A302 100%);
+            box-shadow: 0 4px 0 #3D8B02, 0 6px 12px rgba(0,0,0,0.15);
+            transition: all 0.15s;
+        }
+        .btn-primary:active { box-shadow: 0 1px 0 #3D8B02; transform: translateY(3px); }
+        
+        .btn-secondary {
+            background: linear-gradient(180deg, #CE82FF 0%, #B45FE6 100%);
+            box-shadow: 0 4px 0 #9B45CC, 0 6px 12px rgba(0,0,0,0.15);
+            transition: all 0.15s;
+        }
+        .btn-secondary:active { box-shadow: 0 1px 0 #9B45CC; transform: translateY(3px); }
+        
+        .btn-accent {
+            background: linear-gradient(180deg, #FF9600 0%, #E08400 100%);
+            box-shadow: 0 4px 0 #C47200, 0 6px 12px rgba(0,0,0,0.15);
+            transition: all 0.15s;
+        }
+        .btn-accent:active { box-shadow: 0 1px 0 #C47200; transform: translateY(3px); }
+        
+        .btn-danger {
+            background: linear-gradient(180deg, #FF4B4B 0%, #E04343 100%);
+            box-shadow: 0 4px 0 #C43A3A, 0 6px 12px rgba(0,0,0,0.15);
+            transition: all 0.15s;
+        }
+        .btn-danger:active { box-shadow: 0 1px 0 #C43A3A; transform: translateY(3px); }
+        
+        .card-3d {
+            background: linear-gradient(180deg, #1A2C32 0%, #132227 100%);
+            box-shadow: 0 6px 0 #0D1819, 0 8px 16px rgba(0,0,0,0.3);
+            border: 2px solid #2A4A52;
+        }
+        .dark .card-3d {
+            background: linear-gradient(180deg, #0D1819 0%, #0A1112 100%);
+            box-shadow: 0 6px 0 #070D0E, 0 8px 16px rgba(0,0,0,0.5);
+            border: 2px solid #1A3038;
+        }
+        
+        .path-node {
+            transition: all 0.3s;
+        }
+        .path-node:hover { transform: scale(1.1); }
+        
+        .option-btn {
+            transition: all 0.2s;
+            border: 2px solid #2A4A52;
+            background: #1A2C32;
+        }
+        .option-btn:hover { border-color: #58CC02; background: #1F3540; }
+        .option-btn.selected { border-color: #58CC02; background: rgba(88,204,2,0.2); }
+        .option-btn.correct { border-color: #58CC02; background: rgba(88,204,2,0.3); animation: pulse-glow 0.5s; }
+        .option-btn.wrong { border-color: #FF4B4B; background: rgba(255,75,75,0.3); animation: shake 0.4s; }
+        
+        .progress-bar { transition: width 0.5s ease-out; }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #131F24; }
+        ::-webkit-scrollbar-thumb { background: #2A4A52; border-radius: 3px; }
+        
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            animation: confetti-fall 3s linear forwards;
+            z-index: 1000;
+        }
+
+        .streak-fire { animation: heartbeat 1s ease-in-out infinite; }
+
+        input:focus { outline: none; border-color: #58CC02 !important; box-shadow: 0 0 0 3px rgba(88,204,2,0.2); }
+    </style>
+</head>
+<body class="bg-[#131F24] text-white">
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback, useMemo, createContext, useContext } = React;
+
+// ==================== CONTEXT ====================
+const AppContext = createContext();
+
+// ==================== DATA ====================
+const UNITS = [
+    {
+        id: 1, title: "الحروف والكلمات الأساسية", icon: "🔤", color: "#58CC02",
+        lessons: [
+            { id: 101, title: "الحروف A-F", type: "alphabet", xp: 10 },
+            { id: 102, title: "الحروف G-M", type: "alphabet", xp: 10 },
+            { id: 103, title: "أرقام 1-10", type: "numbers", xp: 15 },
+            { id: 104, title: "ألوان أساسية", type: "colors", xp: 15 },
+        ]
+    },
+    {
+        id: 2, title: "القواعد", icon: "📖", color: "#CE82FF",
+        lessons: [
+            { id: 201, title: "ضمائر الفاعل", type: "grammar", xp: 15 },
+            { id: 202, title: "فعل الكون", type: "grammar", xp: 15 },
+            { id: 203, title: "الجمع والمفرد", type: "grammar", xp: 20 },
+            { id: 204, title: "الصفات", type: "grammar", xp: 20 },
+        ]
+    },
+    {
+        id: 3, title: "المحادثة", icon: "💬", color: "#FF9600",
+        lessons: [
+            { id: 301, title: "التحية والتعارف", type: "conversation", xp: 20 },
+            { id: 302, title: "في المطعم", type: "conversation", xp: 25 },
+            { id: 303, title: "التسوق", type: "conversation", xp: 25 },
+            { id: 304, title: "في المستشفى", type: "conversation", xp: 30 },
+        ]
+    },
+    {
+        id: 4, title: "الاستماع", icon: "🎧", color: "#1CB0F6",
+        lessons: [
+            { id: 401, title: "استمع واكتب", type: "listening", xp: 20 },
+            { id: 402, title: "استمع واختر", type: "listening", xp: 20 },
+            { id: 403, title: "جمل قصيرة", type: "listening", xp: 25 },
+        ]
+    },
+    {
+        id: 5, title: "النطق", icon: "🎤", color: "#FF4B4B",
+        lessons: [
+            { id: 501, title: "نطق الحروف", type: "pronunciation", xp: 20 },
+            { id: 502, title: "نطق الكلمات", type: "pronunciation", xp: 25 },
+            { id: 503, title: "نطق الجمل", type: "pronunciation", xp: 30 },
+        ]
+    },
+    {
+        id: 6, title: "الاختبارات", icon: "🏆", color: "#FFC800",
+        lessons: [
+            { id: 601, title: "اختبار الوحدة 1", type: "test", xp: 50 },
+            { id: 602, title: "اختبار الوحدة 2", type: "test", xp: 50 },
+            { id: 603, title: "اختبار شامل", type: "test", xp: 100 },
+        ]
+    }
+];
+
+const BADGES = [
+    { id: 1, name: "أول درس", icon: "🌟", desc: "أكمل أول درس", xpNeeded: 0 },
+    { id: 2, name: "متعلم نشيط", icon: "🔥", desc: "3 أيام متتالية", daysNeeded: 3 },
+    { id: 3, name: "نجم الصعود", icon: "⭐", desc: "100 نقطة XP", xpNeeded: 100 },
+    { id: 4, name: "محترف", icon: "💎", desc: "500 نقطة XP", xpNeeded: 500 },
+    { id: 5, name: "أسطوري", icon: "👑", desc: "1000 نقطة XP", xpNeeded: 1000 },
+    { id: 6, name: "قارئ نهم", icon: "📚", desc: "أكمل 10 دروس", lessonsNeeded: 10 },
+    { id: 7, name: "إتقان كامل", icon: "🏆", desc: "أكمل جميع الوحدات", allUnitsNeeded: true },
+    { id: 8, name: "متحدث طلق", icon: "🎤", desc: "أكمل دروس النطق", pronunciationNeeded: true },
+];
+
+const LEADERBOARD_DATA = [
+    { id: 1, name: "أحمد", avatar: "🧑‍💻", xp: 2450, level: 12, streak: 45 },
+    { id: 2, name: "سارة", avatar: "👩‍🎓", xp: 2200, level: 11, streak: 38 },
+    { id: 3, name: "محمد", avatar: "👨‍🚀", xp: 1890, level: 9, streak: 22 },
+    { id: 4, name: "فاطمة", avatar: "👩‍🔬", xp: 1650, level: 8, streak: 15 },
+    { id: 5, name: "علي", avatar: "🧑‍🎨", xp: 1400, level: 7, streak: 12 },
+    { id: 6, name: "نورة", avatar: "👩‍💼", xp: 1200, level: 6, streak: 10 },
+    { id: 7, name: "خالد", avatar: "🧑‍🍳", xp: 980, level: 5, streak: 8 },
+    { id: 8, name: "ريم", avatar: "👩‍⚕️", xp: 750, level: 4, streak: 6 },
+];
+
+// ==================== QUESTIONS DATA ====================
+const QUESTIONS = {
+    alphabet: [
+        { type: "multiple", question: "ما هو الحرف الأول في الأبجدية الإنجليزية؟", options: ["B", "A", "C", "D"], correct: "A", audio: "A" },
+        { type: "multiple", question: "أي من التالي حرف ساكن؟", options: ["A", "E", "B", "I"], correct: "B", audio: "B" },
+        { type: "write", question: "اكتب الحرف الذي يأتي بعد F", correct: "G", audio: "G" },
+        { type: "match", question: "رتب الحروف التالية أبجدياً", words: ["C", "A", "B"], correct: ["A", "B", "C"], audio: "A B C" },
+        { type: "listen", question: "استمع واكتب الحرف الذي سمعته", correct: "D", audio: "D" },
+    ],
+    numbers: [
+        { type: "multiple", question: "كم يساوي Five بالعربي؟", options: ["3", "5", "7", "2"], correct: "5", audio: "five" },
+        { type: "multiple", question: "ما هو الرقم Seven بالإنجليزي؟", options: ["Six", "Seven", "Eight", "Nine"], correct: "Seven", audio: "seven" },
+        { type: "write", question: "اكتب الرقم 8 بالإنجليزي", correct: "eight", audio: "eight" },
+        { type: "multiple", question: "أي رقم يأتي بعد 3؟", options: ["Two", "Four", "Five", "Six"], correct: "Four", audio: "four" },
+        { type: "listen", question: "استمع واكتب الرقم", correct: "three", audio: "three" },
+    ],
+    colors: [
+        { type: "multiple", question: "ما هو لون Red؟", options: ["أزرق", "أحمر", "أخضر", "أصفر"], correct: "أحمر", audio: "red" },
+        { type: "multiple", question: "كيف تقول 'أزرق' بالإنجليزي؟", options: ["Green", "Blue", "Yellow", "Red"], correct: "Blue", audio: "blue" },
+        { type: "write", question: "اكتب لون السماء بالإنجليزي", correct: "blue", audio: "blue" },
+        { type: "match", question: "رتب ألوان قوس قزح", words: ["Green", "Red", "Blue"], correct: ["Red", "Blue", "Green"], audio: "red blue green" },
+        { type: "listen", question: "استمع واكتب اللون", correct: "yellow", audio: "yellow" },
+    ],
+    grammar: [
+        { type: "multiple", question: "اختر الضمير الصحيح: ___ is a teacher", options: ["I", "He", "They", "We"], correct: "He", audio: "He is a teacher" },
+        { type: "multiple", question: "I ___ a student", options: ["is", "are", "am", "be"], correct: "am", audio: "I am a student" },
+        { type: "write", question: "أكمل: She ___ happy", correct: "is", audio: "She is happy" },
+        { type: "match", question: "رتب الكلمات لتكوين جملة صحيحة", words: ["student", "is", "He", "a"], correct: ["He", "is", "a", "student"], audio: "He is a student" },
+        { type: "multiple", question: "الجمع من 'book' هو:", options: ["bookes", "books", "book", "booking"], correct: "books", audio: "books" },
+    ],
+    conversation: [
+        { type: "multiple", question: "كيف تقول 'مرحباً' بالإنجليزي؟", options: ["Goodbye", "Hello", "Thanks", "Please"], correct: "Hello", audio: "Hello" },
+        { type: "multiple", question: "ماذا تقول عندما تلتقي شخصاً لأول مرة؟", options: ["Goodbye", "Nice to meet you", "See you", "Thank you"], correct: "Nice to meet you", audio: "Nice to meet you" },
+        { type: "write", question: "اكتب 'شكراً' بالإنجليزي", correct: "thank you", audio: "Thank you" },
+        { type: "match", question: "رتب الجملة", words: ["name", "My", "is", "Ali"], correct: ["My", "name", "is", "Ali"], audio: "My name is Ali" },
+        { type: "listen", question: "استمع واكتب ما سمعت", correct: "how are you", audio: "How are you" },
+    ],
+    listening: [
+        { type: "listen", question: "استمع واكتب الجملة", correct: "the cat is big", audio: "The cat is big" },
+        { type: "listen", question: "استمع واختر المعنى الصحيح", options: ["قطة صغيرة", "قطة كبيرة", "كلب كبير", "طائر صغير"], correct: "قطة كبيرة", audio: "The cat is big" },
+        { type: "listen", question: "استمع واكتب", correct: "i love english", audio: "I love English" },
+        { type: "multiple", question: "ماذا يقول المتحدث؟", options: ["صباح الخير", "مساء الخير", "تصبح على خير", "مع السلامة"], correct: "صباح الخير", audio: "Good morning" },
+        { type: "listen", question: "استمع واكتب", correct: "the book is on the table", audio: "The book is on the table" },
+    ],
+    pronunciation: [
+        { type: "pronounce", question: "انطق الكلمة التالية", word: "Hello", audio: "Hello" },
+        { type: "pronounce", question: "انطق الجملة التالية", word: "Good morning", audio: "Good morning" },
+        { type: "pronounce", question: "انطق الكلمة التالية", word: "Beautiful", audio: "Beautiful" },
+        { type: "pronounce", question: "انطق الجملة التالية", word: "Thank you very much", audio: "Thank you very much" },
+        { type: "pronounce", question: "انطق الكلمة التالية", word: "English", audio: "English" },
+    ],
+    test: [
+        { type: "multiple", question: "Choose the correct answer: She ___ a doctor", options: ["is", "are", "am", "be"], correct: "is" },
+        { type: "write", question: "Translate: كتاب", correct: "book" },
+        { type: "match", question: "رتب الكلمات", words: ["like", "I", "coffee"], correct: ["I", "like", "coffee"] },
+        { type: "multiple", question: "What color is the sky?", options: ["Red", "Blue", "Green", "Yellow"], correct: "Blue" },
+        { type: "listen", question: "استمع واكتب", correct: "good night", audio: "Good night" },
+        { type: "pronounce", question: "انطق", word: "Welcome", audio: "Welcome" },
+        { type: "multiple", question: "The plural of 'child' is:", options: ["childs", "children", "childrens", "childes"], correct: "children" },
+        { type: "write", question: "اكتب 'مدرسة' بالإنجليزي", correct: "school" },
+    ]
+};
+
+const DAILY_CHALLENGES = [
+    { id: 1, title: "أكمل 3 دروس", icon: "📝", reward: 50 },
+    { id: 2, title: "احصل على 100 XP", icon: "⚡", reward: 30 },
+    { id: 3, title: "لا تفقد أي قلب", icon: "❤️", reward: 40 },
+    { id: 4, title: "أكمل درس نطق", icon: "🎤", reward: 35 },
+    { id: 5, title: "أكمل درس استماع", icon: "🎧", reward: 35 },
+];
+
+// ==================== TTS & STT ====================
+const speak = (text, lang = 'en-US') => {
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = lang;
+        utter.rate = 0.85;
+        window.speechSynthesis.speak(utter);
+    }
+};
+
+const listen = () => {
+    return new Promise((resolve) => {
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'en-US';
+            recognition.interimResults = false;
+            recognition.onresult = (e) => resolve(e.results[0][0].transcript.toLowerCase());
+            recognition.onerror = () => resolve(null);
+            recognition.onend = () => {};
+            recognition.start();
+        } else {
+            resolve(null);
+        }
+    });
+};
+
+// ==================== UTILITY ====================
+const getLevel = (xp) => Math.floor(xp / 100) + 1;
+const getLevelProgress = (xp) => ((xp % 100) / 100) * 100;
+const getLevelTitle = (level) => {
+    if (level <= 2) return "مبتدئ";
+    if (level <= 5) return "متعلم";
+    if (level <= 8) return "متوسط";
+    if (level <= 10) return "متقدم";
+    if (level <= 15) return "خبير";
+    return "أسطوري";
+};
+
+// ==================== COMPONENTS ====================
+
+// --- SVG Mascot ---
+const MascotSVG = ({ expression = 'happy', size = 200 }) => {
+    const expressions = {
+        happy: { eyes: "👀", mouth: "😊" },
+        thinking: { eyes: "🤔", mouth: "🤔" },
+        sad: { eyes: "😢", mouth: "😢" },
+        celebrate: { eyes: "🤩", mouth: "🥳" },
+        listening: { ears: "👂", mouth: "🎧" },
+    };
+    const expr = expressions[expression] || expressions.happy;
+    
+    return (
+        <svg width={size} height={size} viewBox="0 0 200 200" className="animate-float">
+            {/* Body */}
+            <ellipse cx="100" cy="140" rx="55" ry="45" fill="#58CC02" />
+            {/* Head */}
+            <circle cx="100" cy="75" r="50" fill="#58CC02" />
+            {/* Eyes */}
+            <circle cx="82" cy="68" r="10" fill="white" />
+            <circle cx="118" cy="68" r="10" fill="white" />
+            <circle cx="85" cy="66" r="5" fill="#131F24" />
+            <circle cx="121" cy="66" r="5" fill="#131F24" />
+            {/* Eye shine */}
+            <circle cx="87" cy="64" r="2" fill="white" />
+            <circle cx="123" cy="64" r="2" fill="white" />
+            {/* Mouth */}
+            <path d="M 78 88 Q 100 105 122 88" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" />
+            {/* Wings */}
+            <ellipse cx="45" cy="130" rx="25" ry="15" fill="#46A302" transform="rotate(-20 45 130)" />
+            <ellipse cx="155" cy="130" rx="25" ry="15" fill="#46A302" transform="rotate(20 155 130)" />
+            {/* Feet */}
+            <ellipse cx="80" cy="180" rx="18" ry="8" fill="#FFC800" />
+            <ellipse cx="120" cy="180" rx="18" ry="8" fill="#FFC800" />
+            {/* Hat */}
+            <rect x="75" y="20" width="50" height="15" rx="5" fill="#FFC800" />
+            <rect x="85" y="5" width="30" height="20" rx="5" fill="#FFC800" />
+        </svg>
+    );
+};
+
+// --- Confetti ---
+const Confetti = () => {
+    const colors = ['#58CC02', '#CE82FF', '#FF9600', '#FF4B4B', '#1CB0F6', '#FFC800'];
+    return (
+        <div className="fixed inset-0 pointer-events-none z-50">
+            {Array.from({ length: 30 }).map((_, i) => (
+                <div
+                    key={i}
+                    className="confetti"
+                    style={{
+                        left: `${Math.random() * 100}%`,
+                        backgroundColor: colors[Math.floor(Math.random() * colors.length)],
+                        animationDelay: `${Math.random() * 2}s`,
+                        animationDuration: `${2 + Math.random() * 2}s`,
+                        borderRadius: Math.random() > 0.5 ? '50%' : '2px',
+                        width: `${6 + Math.random() * 8}px`,
+                        height: `${6 + Math.random() * 8}px`,
+                    }}
+                />
+            ))}
+        </div>
+    );
+};
+
+// --- Notification Toast ---
+const Toast = ({ message, type = 'success', onClose }) => {
+    useEffect(() => {
+        const timer = setTimeout(onClose, 3000);
+        return () => clearTimeout(timer);
+    }, [onClose]);
+    
+    const bgColor = type === 'success' ? '#58CC02' : type === 'error' ? '#FF4B4B' : '#1CB0F6';
+    
+    return (
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 animate-slide-up">
+            <div style={{ backgroundColor: bgColor }} className="px-6 py-3 rounded-xl text-white font-bold shadow-lg flex items-center gap-2">
+                <span>{type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</span>
+                <span>{message}</span>
+            </div>
+        </div>
+    );
+};
+
+// --- Heart Icon ---
+const Hearts = ({ count, max = 5 }) => (
+    <div className="flex gap-1">
+        {Array.from({ length: max }).map((_, i) => (
+            <span key={i} className={`text-xl ${i < count ? '' : 'opacity-30'}`}>
+                {i < count ? '❤️' : '🖤'}
+            </span>
+        ))}
+    </div>
+);
+
+// --- Progress Bar ---
+const ProgressBar = ({ progress, color = '#58CC02', height = 8 }) => (
+    <div className="w-full rounded-full overflow-hidden" style={{ height, backgroundColor: 'rgba(255,255,255,0.1)' }}>
+        <div className="progress-bar rounded-full" style={{ width: `${progress}%`, backgroundColor: color, height }} />
+    </div>
+);
+
+// --- XP Badge ---
+const XPBadge = ({ xp, showLabel = true }) => (
+    <div className="flex items-center gap-1">
+        <span className="text-yellow-400 text-lg">⭐</span>
+        {showLabel && <span className="text-sm font-bold text-yellow-400">{xp} XP</span>}
+    </div>
+);
+
+// ==================== PAGES ====================
+
+// --- Landing Page ---
+const LandingPage = ({ onStart, onLogin, darkMode, setDarkMode }) => {
+    const [showLogin, setShowLogin] = useState(false);
+    
+    return (
+        <div className="min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden">
+            {/* Background decorations */}
+            <div className="absolute top-10 right-10 text-6xl opacity-20 animate-float" style={{ animationDelay: '0s' }}>📚</div>
+            <div className="absolute bottom-20 left-10 text-6xl opacity-20 animate-float" style={{ animationDelay: '1s' }}>🌍</div>
+            <div className="absolute top-40 left-20 text-4xl opacity-20 animate-float" style={{ animationDelay: '2s' }}>✈️</div>
+            
+            {/* Dark mode toggle */}
+            <button
+                onClick={() => setDarkMode(!darkMode)}
+                className="absolute top-4 left-4 p-2 rounded-full bg-white/10 hover:bg-white/20 transition"
+            >
+                {darkMode ? '☀️' : '🌙'}
+            </button>
+            
+            <div className="text-center max-w-lg animate-bounce-in">
+                {/* Mascot */}
+                <div className="mb-6 flex justify-center">
+                    <MascotSVG expression="happy" size={180} />
+                </div>
+                
+                {/* Logo */}
+                <h1 className="text-5xl md:text-6xl font-extrabold mb-2 animate-glow">
+                    <span className="text-primary">Lingua</span><span className="text-secondary">Star</span>
+                </h1>
+                <p className="text-xl text-gray-300 mb-8">تعلّم الإنجليزية بطريقة ممتعة وتفاعلية ✨</p>
+                
+                {/* Features */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+                    {[
+                        { icon: '🎮', text: 'تعلم بالألعاب' },
+                        { icon: '🔥', text: 'أيام متتالية' },
+                        { icon: '🏆', text: 'شارات ومكافآت' },
+                        { icon: '🎤', text: 'نطق صحيح' },
+                    ].map((f, i) => (
+                        <div key={i} className="bg-white/5 rounded-xl p-3 text-sm">
+                            <div className="text-2xl mb-1">{f.icon}</div>
+                            <div className="text-gray-300">{f.text}</div>
+                        </div>
+                    ))}
+                </div>
+                
+                {/* Buttons */}
+                <div className="flex flex-col gap-3 max-w-xs mx-auto">
+                    <button
+                        onClick={onStart}
+                        className="btn-primary text-white font-bold py-4 px-8 rounded-2xl text-xl w-full"
+                    >
+                        🚀 ابدأ التعلم مجاناً
+                    </button>
+                    <button
+                        onClick={() => setShowLogin(!showLogin)}
+                        className="btn-secondary text-white font-bold py-3 px-8 rounded-2xl text-lg w-full"
+                    >
+                        🔑 تسجيل الدخول
+                    </button>
+                </div>
+                
+                {/* Login form */}
+                {showLogin && (
+                    <div className="mt-6 card-3d rounded-2xl p-6 max-w-xs mx-auto animate-slide-up">
+                        <h3 className="text-lg font-bold mb-4">تسجيل الدخول</h3>
+                        <input
+                            type="email"
+                            placeholder="البريد الإلكتروني"
+                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 mb-3 text-white"
+                        />
+                        <input
+                            type="password"
+                            placeholder="كلمة المرور"
+                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 mb-4 text-white"
+                        />
+                        <button className="btn-primary text-white font-bold py-3 rounded-xl w-full">
+                            دخول
+                        </button>
+                    </div>
+                )}
+                
+                <p className="text-gray-400 text-sm mt-8">+10 ملايين متعلم حول العالم 🌍</p>
+            </div>
+        </div>
+    );
+};
+
+// --- Dashboard ---
+const Dashboard = ({ user, onNavigate, onLessonStart }) => {
+    const level = getLevel(user.xp);
+    const levelProgress = getLevelProgress(user.xp);
+    const levelTitle = getLevelTitle(level);
+    
+    return (
+        <div className="min-h-screen p-4 pb-24">
+            {/* Header */}
+            <div className="flex justify-between items-center mb-6">
+                <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-xl font-bold">
+                        {user.name?.charAt(0) || 'U'}
+                    </div>
+                    <div>
+                        <h2 className="font-bold text-lg">{user.name}</h2>
+                        <span className="text-sm text-gray-400">{levelTitle} • مستوى {level}</span>
+                    </div>
+                </div>
+                <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-1 streak-fire">
+                        <span className="text-xl">🔥</span>
+                        <span className="font-bold text-orange-400">{user.streak}</span>
+                    </div>
+                    <Hearts count={user.hearts} />
+                    <div className="flex items-center gap-1">
+                        <span className="text-yellow-400">⭐</span>
+                        <span className="font-bold text-yellow-400">{user.xp}</span>
+                    </div>
+                </div>
+            </div>
+            
+            {/* Level Progress */}
+            <div className="card-3d rounded-2xl p-4 mb-6">
+                <div className="flex justify-between mb-2">
+                    <span className="text-sm text-gray-400">مستوى {level}</span>
+                    <span className="text-sm text-primary">{Math.round(levelProgress)}%</span>
+                </div>
+                <ProgressBar progress={levelProgress} />
+                <p className="text-xs text-gray-500 mt-1">{100 - (user.xp % 100)} XP للوصول للمستوى {level + 1}</p>
+            </div>
+            
+            {/* Daily Challenge */}
+            <div className="card-3d rounded-2xl p-4 mb-6 border-2 border-secondary/30">
+                <div className="flex items-center gap-3 mb-3">
+                    <span className="text-2xl">🎯</span>
+                    <div>
+                        <h3 className="font-bold">التحدي اليومي</h3>
+                        <p className="text-sm text-gray-400">أكمل 3 دروس للحصول على 50 XP إضافية</p>
+                    </div>
+                </div>
+                <div className="flex items-center gap-2">
+                    <div className="flex-1">
+                        <ProgressBar progress={Math.min(100, (user.todayLessons / 3) * 100)} color="#CE82FF" />
+                    </div>
+                    <span className="text-sm text-secondary font-bold">{user.todayLessons}/3</span>
+                </div>
+            </div>
+            
+            {/* Stats */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+                {[
+                    { icon: '📚', label: 'دروس مكتملة', value: user.completedLessons },
+                    { icon: '🔥', label: 'أيام متتالية', value: user.streak },
+                    { icon: '⚡', label: 'إجمالي XP', value: user.xp },
+                    { icon: '🏅', label: 'شارات', value: user.badges?.length || 0 },
+                ].map((s, i) => (
+                    <div key={i} className="card-3d rounded-2xl p-3 text-center">
+                        <div className="text-2xl mb-1">{s.icon}</div>
+                        <div className="text-xl font-bold">{s.value}</div>
+                        <div className="text-xs text-gray-400">{s.label}</div>
+                    </div>
+                ))}
+            </div>
+            
+            {/* Navigation Buttons */}
+            <div className="grid grid-cols-2 gap-3 mb-6">
+                <button
+                    onClick={() => onNavigate('path')}
+                    className="btn-primary text-white font-bold py-4 rounded-2xl text-lg"
+                >
+                    📖 مسار التعلم
+                </button>
+                <button
+                    onClick={() => onNavigate('leaderboard')}
+                    className="btn-secondary text-white font-bold py-4 rounded-2xl text-lg"
+                >
+                    🏆 المتصدرين
+                </button>
+            </div>
+            
+            {/* Quick Start */}
+            <div className="card-3d rounded-2xl p-4 mb-6">
+                <h3 className="font-bold mb-3">⚡ ابدأ من حيث توقفت</h3>
+                <button
+                    onClick={() => onLessonStart(UNITS[0].lessons[0], UNITS[0])}
+                    className="w-full btn-accent text-white font-bold py-3 rounded-xl"
+                >
+                    {UNITS[0].lessons[0].title} - {UNITS[0].title}
+                </button>
+            </div>
+        </div>
+    );
+};
+
+// --- Learning Path ---
+const LearningPath = ({ user, onBack, onLessonStart, onNavigate }) => {
+    const [expandedUnit, setExpandedUnit] = useState(null);
+    
+    const isUnitComplete = (unitId) => {
+        const unit = UNITS.find(u => u.id === unitId);
+        return unit.lessons.every(l => user.completedLessonsList?.includes(l.id));
+    };
+    
+    const isLessonComplete = (lessonId) => {
+        return user.completedLessonsList?.includes(lessonId);
+    };
+    
+    return (
+        <div className="min-h-screen p-4 pb-24">
+            <div className="flex items-center gap-3 mb-6">
+                <button onClick={onBack} className="p-2 rounded-xl bg-white/5 hover:bg-white/10">
+                    ←
+                </button>
+                <h2 className="text-xl font-bold">مسار التعلم</h2>
+            </div>
+            
+            <div className="flex flex-col items-center gap-4">
+                {UNITS.map((unit, unitIdx) => {
+                    const complete = isUnitComplete(unit.id);
+                    const isExpanded = expandedUnit === unit.id;
+                    const canAccess = unitIdx === 0 || isUnitComplete(UNITS[unitIdx - 1]?.id) || unit.lessons.some(l => isLessonComplete(l.id));
+                    
+                    return (
+                        <div key={unit.id} className="w-full max-w-md">
+                            {/* Unit Header */}
+                            <button
+                                onClick={() => setExpandedUnit(isExpanded ? null : unit.id)}
+                                className={`w-full card-3d rounded-2xl p-4 flex items-center gap-3 transition-all ${
+                                    !canAccess ? 'opacity-50' : ''
+                                }`}
+                            >
+                                <div
+                                    className="w-12 h-12 rounded-full flex items-center justify-center text-2xl"
+                                    style={{ backgroundColor: unit.color }}
+                                >
+                                    {unit.icon}
+                                </div>
+                                <div className="flex-1 text-right">
+                                    <h3 className="font-bold">{unit.title}</h3>
+                                    <p className="text-sm text-gray-400">{unit.lessons.length} دروس</p>
+                                </div>
+                                {complete && <span className="text-2xl">✅</span>}
+                                <span className={`text-xl transition-transform ${isExpanded ? 'rotate-180' : ''}`}>▼</span>
+                            </button>
+                            
+                            {/* Lessons */}
+                            {isExpanded && (
+                                <div className="flex flex-col items-center gap-2 mt-2 animate-slide-up">
+                                    {unit.lessons.map((lesson, lessonIdx) => {
+                                        const lessonComplete = isLessonComplete(lesson.id);
+                                        const prevComplete = lessonIdx === 0 || isLessonComplete(unit.lessons[lessonIdx - 1].id);
+                                        const canStart = canAccess && (lessonComplete || prevComplete);
+                                        
+                                        return (
+                                            <button
+                                                key={lesson.id}
+                                                onClick={() => canStart && onLessonStart(lesson, unit)}
+                                                className={`path-node relative w-20 h-20 rounded-full flex flex-col items-center justify-center transition-all ${
+                                                    lessonComplete
+                                                        ? 'bg-primary text-white'
+                                                        : canStart
+                                                        ? 'bg-white/10 text-white border-2 border-white/30 animate-pulse-glow'
+                                                        : 'bg-white/5 text-gray-500'
+                                                } ${!canStart ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+                                                disabled={!canStart}
+                                            >
+                                                <span className="text-xl">{lessonComplete ? '✅' : unit.icon}</span>
+                                                <span className="text-[10px] font-bold mt-0.5">{lesson.xp} XP</span>
+                                                
+                                                {/* Connector line */}
+                                                {lessonIdx < unit.lessons.length - 1 && (
+                                                    <div className="absolute -bottom-3 w-1 h-4 bg-white/20" />
+                                                )}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                        </div>
+                    );
+                })}
+            </div>
+        </div>
+    );
+};
+
+// --- Lesson ---
+const Lesson = ({ lesson, unit, user, onComplete, onBack, onUpdateUser }) => {
+    const [currentQ, setCurrentQ] = useState(0);
+    const [questions, setQuestions] = useState([]);
+    const [selectedAnswer, setSelectedAnswer] = useState(null);
+    const [writtenAnswer, setWrittenAnswer] = useState('');
+    const [orderedWords, setOrderedWords] = useState([]);
+    const [showResult, setShowResult] = useState(false);
+    const [isCorrect, setIsCorrect] = useState(false);
+    const [xpEarned, setXpEarned] = useState(0);
+    const [heartsLeft, setHeartsLeft] = useState(user.hearts);
+    const [progress, setProgress] = useState(0);
+    const [isListening, setIsListening] = useState(false);
+    const [recognizedText, setRecognizedText] = useState('');
+    const [showConfetti, setShowConfetti] = useState(false);
+    const [toast, setToast] = useState(null);
+    const [wordPool, setWordPool] = useState([]);
+    const questionRef = useRef(null);
+    
+    useEffect(() => {
+        const qs = QUESTIONS[lesson.type] || QUESTIONS.alphabet;
+        setQuestions([...qs].sort(() => Math.random() - 0.5).slice(0, 5));
+    }, [lesson]);
+    
+    useEffect(() => {
+        if (questions.length > 0 && questions[currentQ]) {
+            const q = questions[currentQ];
+            if (q.type === 'match' && q.words) {
+                setWordPool([...q.words].sort(() => Math.random() - 0.5));
+            }
+            setOrderedWords([]);
+            setSelectedAnswer(null);
+            setWrittenAnswer('');
+            setShowResult(false);
+            setRecognizedText('');
+            setProgress(((currentQ) / questions.length) * 100);
+        }
+    }, [currentQ, questions]);
+    
+    const handleCheck = () => {
+        const q = questions[currentQ];
+        let correct = false;
+        
+        if (q.type === 'multiple') {
+            correct = selectedAnswer === q.correct;
+        } else if (q.type === 'write') {
+            correct = writtenAnswer.trim().toLowerCase() === q.correct.toLowerCase();
+        } else if (q.type === 'match') {
+            correct = JSON.stringify(orderedWords) === JSON.stringify(q.correct);
+        } else if (q.type === 'listen') {
+            correct = writtenAnswer.trim().toLowerCase() === q.correct.toLowerCase();
+        } else if (q.type === 'pronounce') {
+            correct = recognizedText.includes(q.word.toLowerCase());
+        }
+        
+        setIsCorrect(correct);
+        setShowResult(true);
+        
+        if (correct) {
+            setXpEarned(prev => prev + lesson.xp);
+        } else {
+            setHeartsLeft(prev => Math.max(0, prev - 1));
+            if (heartsLeft <= 1) {
+                setToast({ message: 'نفدت القلوب! حاول مرة أخرى غداً', type: 'error' });
+                setTimeout(() => onBack(), 2000);
+                return;
+            }
+        }
+    };
+    
+    const handleNext = () => {
+        if (heartsLeft <= 0) {
+            onBack();
+            return;
+        }
+        
+        if (currentQ < questions.length - 1) {
+            setCurrentQ(prev => prev + 1);
+        } else {
+            const totalXp = isCorrect ? xpEarned : xpEarned - lesson.xp;
+            onComplete(lesson, Math.max(totalXp, 0));
+            setShowConfetti(true);
+        }
+    };
+    
+    const handleSpeak = () => {
+        const q = questions[currentQ];
+        speak(q.audio || q.question);
+    };
+    
+    const handleMic = async () => {
+        setIsListening(true);
+        const result = await listen();
+        setIsListening(false);
+        setRecognizedText(result || '');
+    };
+    
+    const addWord = (word) => {
+        setOrderedWords(prev => [...prev, word]);
+        setWordPool(prev => prev.filter(w => w !== word));
+    };
+    
+    const removeWord = (word) => {
+        setWordPool(prev => [...prev, word]);
+        setOrderedWords(prev => prev.filter(w => w !== word));
+    };
+    
+    if (questions.length === 0) {
+        return (
+            <div className="min-h-screen flex items-center justify-center">
+                <div className="animate-spin text-4xl">⏳</div>
+            </div>
+        );
+    }
+    
+    const q = questions[currentQ];
+    
+    return (
+        <div className="min-h-screen flex flex-col">
+            {showConfetti && <Confetti />}
+            {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
+            
+            {/* Header */}
+            <div className="p-4 flex items-center gap-3">
+                <button onClick={onBack} className="p-2 rounded-lg bg-white/5">✕</button>
+                <div className="flex-1">
+                    <ProgressBar progress={progress} color={unit.color} />
+                </div>
+                <Hearts count={heartsLeft} max={5} />
+            </div>
+            
+            {/* Question Area */}
+            <div className="flex-1 flex flex-col items-center justify-center p-4 max-w-lg mx-auto w-full">
+                <div className="w-full animate-slide-up" key={currentQ}>
+                    {/* Question */}
+                    <h2 className="text-xl md:text-2xl font-bold mb-6 text-center">{q.question}</h2>
+                    
+                    {/* Audio button for listening questions */}
+                    {(q.type === 'listen' || q.audio) && (
+                        <button
+                            onClick={handleSpeak}
+                            className="mx-auto mb-6 flex items-center gap-2 btn-secondary text-white font-bold py-3 px-6 rounded-xl"
+                        >
+                            🔊 استمع
+                        </button>
+                    )}
+                    
+                    {/* Multiple Choice */}
+                    {q.type === 'multiple' && (
+                        <div className="grid grid-cols-2 gap-3">
+                            {q.options.map((opt, i) => (
+                                <button
+                                    key={i}
+                                    onClick={() => !showResult && setSelectedAnswer(opt)}
+                                    className={`option-btn p-4 rounded-xl text-lg font-bold ${
+                                        showResult
+                                            ? opt === q.correct
+                                                ? 'correct'
+                                                : opt === selectedAnswer
+                                                ? 'wrong'
+                                                : 'opacity-50'
+                                            : selectedAnswer === opt
+                                            ? 'selected'
+                                            : ''
+                                    }`}
+                                    disabled={showResult}
+                                >
+                                    {opt}
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                    
+                    {/* Write Answer */}
+                    {(q.type === 'write' || q.type === 'listen') && (
+                        <div className="flex flex-col items-center gap-4">
+                            <input
+                                type="text"
+                                value={writtenAnswer}
+                                onChange={(e) => setWrittenAnswer(e.target.value)}
+                                placeholder="اكتب إجابتك هنا..."
+                                className="w-full bg-white/5 border-2 border-white/10 rounded-xl px-4 py-4 text-lg text-center text-white"
+                                disabled={showResult}
+                                onKeyDown={(e) => e.key === 'Enter' && !showResult && handleCheck()}
+                            />
+                        </div>
+                    )}
+                    
+                    {/* Match / Order Words */}
+                    {q.type === 'match' && (
+                        <div className="flex flex-col items-center gap-4">
+                            <div className="min-h-[50px] flex flex-wrap gap-2 p-4 bg-white/5 rounded-xl border-2 border-dashed border-white/20 w-full justify-center">
+                                {orderedWords.map((word, i) => (
+                                    <button
+                                        key={`ordered-${i}`}
+                                        onClick={() => !showResult && removeWord(word)}
+                                        className="bg-primary/20 border-2 border-primary px-4 py-2 rounded-xl font-bold"
+                                    >
+                                        {word}
+                                    </button>
+                                ))}
+                            </div>
+                            <div className="flex flex-wrap gap-2 justify-center">
+                                {wordPool.map((word, i) => (
+                                    <button
+                                        key={`pool-${i}`}
+                                        onClick={() => !showResult && addWord(word)}
+                                        className="bg-white/10 border-2 border-white/20 px-4 py-2 rounded-xl font-bold hover:bg-white/20"
+                                    >
+                                        {word}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                    
+                    {/* Pronunciation */}
+                    {q.type === 'pronounce' && (
+                        <div className="flex flex-col items-center gap-4">
+                            <div className="text-4xl font-bold text-primary mb-4">{q.word}</div>
+                            <button
+                                onClick={handleSpeak}
+                                className="btn-secondary text-white font-bold py-3 px-6 rounded-xl"
+                            >
+                                🔊 استمع أولاً
+                            </button>
+                            <button
+                                onClick={handleMic}
+                                className={`btn-accent text-white font-bold py-4 px-8 rounded-2xl text-xl ${isListening ? 'animate-pulse' : ''}`}
+                            >
+                                {isListening ? '🎤 جاري الاستماع...' : '🎤 اضغط للتحدث'}
+                            </button>
+                            {recognizedText && (
+                                <div className={`p-3 rounded-xl ${recognizedText.includes(q.word.toLowerCase()) ? 'bg-primary/20' : 'bg-red-500/20'}`}>
+                                    <p className="text-sm">قال: "{recognizedText}"</p>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </div>
+            </div>
+            
+            {/* Bottom Action */}
+            <div className="p-4 border-t border-white/10">
+                {!showResult ? (
+                    <button
+                        onClick={handleCheck}
+                        disabled={
+                            (q.type === 'multiple' && !selectedAnswer) ||
+                            ((q.type === 'write' || q.type === 'listen') && !writtenAnswer.trim()) ||
+                            (q.type === 'match' && orderedWords.length === 0) ||
+                            (q.type === 'pronounce' && !recognizedText)
+                        }
+                        className={`w-full btn-primary text-white font-bold py-4 rounded-2xl text-lg ${
+                            ((q.type === 'multiple' && !selectedAnswer) ||
+                            ((q.type === 'write' || q.type === 'listen') && !writtenAnswer.trim()) ||
+                            (q.type === 'match' && orderedWords.length === 0) ||
+                            (q.type === 'pronounce' && !recognizedText))
+                            ? 'opacity-50 cursor-not-allowed'
+                            : ''
+                        }`}
+                    >
+                        تحقق ✓
+                    </button>
+                ) : (
+                    <div className="animate-slide-up">
+                        <div className={`p-4 rounded-xl mb-3 ${isCorrect ? 'bg-primary/20' : 'bg-red-500/20'}`}>
+                            <p className={`font-bold text-lg ${isCorrect ? 'text-primary' : 'text-red-400'}`}>
+                                {isCorrect ? '🎉 إجابة صحيحة!' : `❌ إجابة خاطئة! الإجابة الصحيحة: ${q.correct}`}
+                            </p>
+                        </div>
+                        <button
+                            onClick={handleNext}
+                            className={`w-full ${isCorrect ? 'btn-primary' : 'btn-danger'} text-white font-bold py-4 rounded-2xl text-lg`}
+                        >
+                            {currentQ < questions.length - 1 ? 'التالي ←' : 'إنهاء الدرس ✓'}
+                        </button>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+};
+
+// --- Lesson Complete ---
+const LessonComplete = ({ lesson, xpEarned, user, onContinue, onBack }) => {
+    const [showConfetti, setShowConfetti] = useState(true);
+    
+    useEffect(() => {
+        const timer = setTimeout(() => setShowConfetti(false), 3000);
+        return () => clearTimeout(timer);
+    }, []);
+    
+    return (
+        <div className="min-h-screen flex flex-col items-center justify-center p-4">
+            {showConfetti && <Confetti />}
+            
+            <div className="animate-bounce-in text-center">
+                <div className="text-8xl mb-6">🎉</div>
+                <h2 className="text-3xl font-extrabold mb-2 text-primary">أحسنت!</h2>
+                <p className="text-xl text-gray-300 mb-6">أكملت درس "{lesson.title}"</p>
+                
+                <div className="card-3d rounded-2xl p-6 mb-6 max-w-xs mx-auto">
+                    <div className="flex justify-center gap-6">
+                        <div className="text-center">
+                            <div className="text-3xl mb-1">⭐</div>
+                            <div className="text-2xl font-bold text-yellow-400">+{xpEarned}</div>
+                            <div className="text-sm text-gray-400">XP</div>
+                        </div>
+                        <div className="text-center">
+                            <div className="text-3xl mb-1">🔥</div>
+                            <div className="text-2xl font-bold text-orange-400">{user.streak}</div>
+                            <div className="text-sm text-gray-400">أيام</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div className="flex flex-col gap-3 max-w-xs mx-auto">
+                    <button
+                        onClick={onContinue}
+                        className="btn-primary text-white font-bold py-4 rounded-2xl text-lg"
+                    >
+                        استمرار 📖
+                    </button>
+                    <button
+                        onClick={onBack}
+                        className="btn-secondary text-white font-bold py-3 rounded-2xl"
+                    >
+                        العودة للرئيسية
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+// --- Leaderboard ---
+const Leaderboard = ({ user, onBack }) => {
+    const [leaderboard, setLeaderboard] = useState([]);
+    
+    useEffect(() => {
+        const allUsers = [...LEADERBOARD_DATA, {
+            id: 999,
+            name: user.name + ' (أنت)',
+            avatar: user.name?.charAt(0) || '👤',
+            xp: user.xp,
+            level: getLevel(user.xp),
+            streak: user.streak,
+            isCurrentUser: true,
+        }].sort((a, b) => b.xp - a.xp);
+        setLeaderboard(allUsers);
+    }, [user]);
+    
+    return (
+        <div className="min-h-screen p-4 pb-24">
+            <div className="flex items-center gap-3 mb-6">
+                <button onClick={onBack} className="p-2 rounded-xl bg-white/5">←</button>
+                <h2 className="text-xl font-bold">🏆 لوحة المتصدرين</h2>
+            </div>
+            
+            {/* Top 3 */}
+            <div className="flex justify-center items-end gap-2 mb-8">
+                {leaderboard.slice(0, 3).map((u, i) => {
+                    const sizes = ['h-24', 'h-32', 'h-28'];
+                    const orders = ['order-2', 'order-1', 'order-3'];
+                    const medals = ['🥈', '🥇', '🥉'];
+                    return (
+                        <div key={u.id} className={`${sizes[i]} ${orders[i]} flex flex-col items-center animate-slide-up`} style={{ animationDelay: `${i * 0.1}s` }}>
+                            <div className="text-3xl mb-1">{medals[i]}</div>
+                            <div className={`w-16 h-16 rounded-full flex items-center justify-center text-2xl font-bold ${
+                                u.isCurrentUser ? 'bg-primary' : 'bg-white/10'
+                            }`}>
+                                {u.avatar}
+                            </div>
+                            <div className="text-sm font-bold mt-1">{u.name}</div>
+                            <div className="text-xs text-yellow-400">{u.xp} XP</div>
+                        </div>
+                    );
+                })}
+            </div>
+            
+            {/* Full List */}
+            <div className="space-y-2">
+                {leaderboard.map((u, i) => (
+                    <div
+                        key={u.id}
+                        className={`card-3d rounded-xl p-3 flex items-center gap-3 ${
+                            u.isCurrentUser ? 'border-2 border-primary' : ''
+                        }`}
+                    >
+                        <div className="w-8 text-center font-bold text-lg">
+                            {i < 3 ? ['🥇', '🥈', '🥉'][i] : `#${i + 1}`}
+                        </div>
+                        <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                            u.isCurrentUser ? 'bg-primary' : 'bg-white/10'
+                        }`}>
+                            {u.avatar}
+                        </div>
+                        <div className="flex-1">
+                            <div className="font-bold">{u.name}</div>
+                            <div className="text-xs text-gray-400">مستوى {u.level} • 🔥 {u.streak}</div>
+                        </div>
+                        <div className="text-yellow-400 font-bold">{u.xp} XP</div>
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+};
+
+// --- Achievements / Badges ---
+const Achievements = ({ user, onBack }) => {
+    const getBadges = () => {
+        return BADGES.map(badge => {
+            let earned = false;
+            if (badge.xpNeeded && user.xp >= badge.xpNeeded) earned = true;
+            if (badge.daysNeeded && user.streak >= badge.daysNeeded) earned = true;
+            if (badge.lessonsNeeded && (user.completedLessons || 0) >= badge.lessonsNeeded) earned = true;
+            return { ...badge, earned };
+        });
+    };
+    
+    const badges = getBadges();
+    
+    return (
+        <div className="min-h-screen p-4 pb-24">
+            <div className="flex items-center gap-3 mb-6">
+                <button onClick={onBack} className="p-2 rounded-xl bg-white/5">←</button>
+                <h2 className="text-xl font-bold">🏅 الإنجازات</h2>
+            </div>
+            
+            <div className="grid grid-cols-2 gap-3">
+                {badges.map(badge => (
+                    <div
+                        key={badge.id}
+                        className={`card-3d rounded-2xl p-4 text-center ${badge.earned ? 'border-2 border-gold' : 'opacity-50'}`}
+                    >
+                        <div className="text-4xl mb-2">{badge.earned ? badge.icon : '🔒'}</div>
+                        <h3 className="font-bold text-sm">{badge.name}</h3>
+                        <p className="text-xs text-gray-400 mt-1">{badge.desc}</p>
+                        {badge.earned && <div className="text-xs text-gold mt-1">✅ مكتسب</div>}
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+};
+
+// ==================== BOTTOM NAV ====================
+const BottomNav = ({ active, onNavigate }) => (
+    <nav className="fixed bottom-0 left-0 right-0 bg-[#131F24] border-t border-white/10 px-2 py-2 z-40">
+        <div className="flex justify-around items-center max-w-lg mx-auto">
+            {[
+                { id: 'dashboard', icon: '🏠', label: 'الرئيسية' },
+                { id: 'path', icon: '📖', label: 'التعلم' },
+                { id: 'leaderboard', icon: '🏆', label: 'المتصدرين' },
+                { id: 'achievements', icon: '🏅', label: 'الإنجازات' },
+            ].map(item => (
+                <button
+                    key={item.id}
+                    onClick={() => onNavigate(item.id)}
+                    className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-all ${
+                        active === item.id ? 'text-primary' : 'text-gray-400'
+                    }`}
+                >
+                    <span className="text-xl">{item.icon}</span>
+                    <span className="text-[10px] font-bold">{item.label}</span>
+                </button>
+            ))}
+        </div>
+    </nav>
+);
+
+// ==================== MAIN APP ====================
+const App = () => {
+    const [page, setPage] = useState('landing');
+    const [darkMode, setDarkMode] = useState(true);
+    const [toast, setToast] = useState(null);
+    const [selectedLesson, setSelectedLesson] = useState(null);
+    const [selectedUnit, setSelectedUnit] = useState(null);
+    const [completedLessonXP, setCompletedLessonXP] = useState(0);
+    
+    const [user, setUser] = useState(() => {
+        const saved = localStorage.getItem('linguastar_user');
+        if (saved) return JSON.parse(saved);
+        return {
+            name: '',
+            email: '',
+            xp: 0,
+            level: 1,
+            streak: 0,
+            hearts: 5,
+            completedLessons: 0,
+            completedLessonsList: [],
+            badges: [],
+            todayLessons: 0,
+            lastActive: null,
+        };
+    });
+    
+    useEffect(() => {
+        localStorage.setItem('linguastar_user', JSON.stringify(user));
+    }, [user]);
+    
+    // Daily streak check
+    useEffect(() => {
+        const today = new Date().toDateString();
+        if (user.lastActive) {
+            const lastDate = new Date(user.lastActive);
+            const diff = Math.floor((new Date(today) - lastDate) / (1000 * 60 * 60 * 24));
+            if (diff > 1) {
+                setUser(prev => ({ ...prev, streak: 0, todayLessons: 0 }));
+            } else if (diff === 1 && user.lastActive !== today) {
+                setUser(prev => ({ ...prev, streak: prev.streak + 1, todayLessons: 0 }));
+            }
+        } else {
+            setUser(prev => ({ ...prev, streak: 1, lastActive: today }));
+        }
+    }, []);
+    
+    const updateUser = useCallback((updates) => {
+        setUser(prev => {
+            const updated = { ...prev, ...updates };
+            updated.level = getLevel(updated.xp);
+            return updated;
+        });
+    }, []);
+    
+    const handleStart = () => {
+        if (!user.name) {
+            setPage('signup');
+        } else {
+            setPage('dashboard');
+        }
+    };
+    
+    const handleSignup = (name) => {
+        const today = new Date().toDateString();
+        setUser(prev => ({
+            ...prev,
+            name,
+            streak: prev.lastActive ? prev.streak : 1,
+            lastActive: today,
+            hearts: 5,
+        }));
+        setToast({ message: `مرحباً ${name}! 🎉`, type: 'success' });
+        setPage('dashboard');
+    };
+    
+    const handleLessonStart = (lesson, unit) => {
+        setSelectedLesson(lesson);
+        setSelectedUnit(unit);
+        setPage('lesson');
+    };
+    
+    const handleLessonComplete = (lesson, xp) => {
+        const today = new Date().toDateString();
+        const newCompletedList = [...(user.completedLessonsList || [])];
+        if (!newCompletedList.includes(lesson.id)) {
+            newCompletedList.push(lesson.id);
+        }
+        
+        setUser(prev => ({
+            ...prev,
+            xp: prev.xp + xp,
+            completedLessons: (prev.completedLessons || 0) + 1,
+            completedLessonsList: newCompletedList,
+            todayLessons: (prev.todayLessons || 0) + 1,
+            lastActive: today,
+            hearts: Math.max(prev.hearts, 3),
+        }));
+        
+        setCompletedLessonXP(xp);
+        setPage('lessonComplete');
+    };
+    
+    const handleNavigate = (targetPage) => {
+        setPage(targetPage);
+    };
+    
+    // Daily reminder
+    useEffect(() => {
+        const checkReminder = () => {
+            if (user.name && user.todayLessons < 2) {
+                setToast({ message: '⏰ لا تنسَ درسك اليومي!', type: 'info' });
+            }
+        };
+        const timer = setTimeout(checkReminder, 5000);
+        return () => clearTimeout(timer);
+    }, [user]);
+    
+    return (
+        <div className={`${darkMode ? 'dark' : ''} min-h-screen bg-[#131F24] text-white`}>
+            {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
+            
+            {page === 'landing' && (
+                <LandingPage
+                    onStart={handleStart}
+                    onLogin={() => setPage('signup')}
+                    darkMode={darkMode}
+                    setDarkMode={setDarkMode}
+                />
+            )}
+            
+            {page === 'signup' && (
+                <div className="min-h-screen flex items-center justify-center p-4">
+                    <div className="card-3d rounded-2xl p-6 max-w-sm w-full animate-bounce-in">
+                        <div className="text-center mb-6">
+                            <MascotSVG expression="happy" size={100} />
+                        </div>
+                        <h2 className="text-2xl font-bold text-center mb-2">مرحباً بك! 👋</h2>
+                        <p className="text-gray-400 text-center mb-6">أدخل اسمك للبدء</p>
+                        <input
+                            type="text"
+                            placeholder="اسمك"
+                            className="w-full bg-white/5 border-2 border-white/10 rounded-xl px-4 py-3 mb-4 text-white"
+                            id="signup-name"
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                    const name = document.getElementById('signup-name').value.trim();
+                                    if (name) handleSignup(name);
+                                }
+                            }}
+                        />
+                        <button
+                            onClick={() => {
+                                const name = document.getElementById('signup-name').value.trim();
+                                if (name) handleSignup(name);
+                            }}
+                            className="btn-primary text-white font-bold py-3 rounded-xl w-full"
+                        >
+                            ابدأ التعلم 🚀
+                        </button>
+                        <button
+                            onClick={() => setPage('landing')}
+                            className="w-full mt-3 text-gray-400 text-sm py-2"
+                        >
+                            ← العودة
+                        </button>
+                    </div>
+                </div>
+            )}
+            
+            {page === 'dashboard' && (
+                <>
+                    <Dashboard
+                        user={user}
+                        onNavigate={handleNavigate}
+                        onLessonStart={handleLessonStart}
+                    />
+                    <BottomNav active="dashboard" onNavigate={handleNavigate} />
+                </>
+            )}
+            
+            {page === 'path' && (
+                <>
+                    <LearningPath
+                        user={user}
+                        onBack={() => setPage('dashboard')}
+                        onLessonStart={handleLessonStart}
+                        onNavigate={handleNavigate}
+                    />
+                    <BottomNav active="path" onNavigate={handleNavigate} />
+                </>
+            )}
+            
+            {page === 'leaderboard' && (
+                <>
+                    <Leaderboard user={user} onBack={() => setPage('dashboard')} />
+                    <BottomNav active="leaderboard" onNavigate={handleNavigate} />
+                </>
+            )}
+            
+            {page === 'achievements' && (
+                <>
+                    <Achievements user={user} onBack={() => setPage('dashboard')} />
+                    <BottomNav active="achievements" onNavigate={handleNavigate} />
+                </>
+            )}
+            
+            {page === 'lesson' && selectedLesson && selectedUnit && (
+                <Lesson
+                    lesson={selectedLesson}
+                    unit={selectedUnit}
+                    user={user}
+                    onComplete={handleLessonComplete}
+                    onBack={() => setPage('path')}
+                    onUpdateUser={updateUser}
+                />
+            )}
+            
+            {page === 'lessonComplete' && (
+                <LessonComplete
+                    lesson={selectedLesson}
+                    xpEarned={completedLessonXP}
+                    user={user}
+                    onContinue={() => setPage('path')}
+                    onBack={() => setPage('dashboard')}
+                />
+            )}
+        </div>
+    );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
+```
